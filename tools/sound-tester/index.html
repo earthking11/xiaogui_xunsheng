@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>小龟寻声测试音</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #14211c;
+      --muted: #5c6b64;
+      --paper: #f5f8f3;
+      --panel: #ffffff;
+      --line: #dbe4dd;
+      --mint: #20866d;
+      --mint-deep: #12614e;
+      --amber: #e89d33;
+      --danger: #c84630;
+      --shadow: 0 14px 34px rgba(28, 58, 47, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-height: 100%;
+      background: var(--paper);
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    body {
+      min-height: 100%;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 16% 0%, rgba(32, 134, 109, 0.16), transparent 34%),
+        linear-gradient(180deg, #fbfdf9 0%, var(--paper) 44%, #eef5f0 100%);
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .page {
+      width: min(920px, 100%);
+      min-height: 100svh;
+      margin: 0 auto;
+      padding: max(18px, env(safe-area-inset-top)) 16px calc(132px + env(safe-area-inset-bottom));
+    }
+
+    header {
+      padding: 12px 2px 18px;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--mint-deep);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 8vw, 42px);
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+
+    .sub {
+      max-width: 680px;
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.55;
+    }
+
+    .status {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin: 6px 0 16px;
+    }
+
+    .readout {
+      min-width: 0;
+      padding: 18px;
+      border: 1px solid rgba(219, 228, 221, 0.9);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.82);
+      box-shadow: var(--shadow);
+    }
+
+    .readout-label {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .readout-value {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-top: 6px;
+      white-space: nowrap;
+    }
+
+    .frequency-number {
+      font-size: clamp(38px, 15vw, 78px);
+      font-weight: 900;
+      line-height: 0.95;
+      letter-spacing: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hz {
+      color: var(--muted);
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .signal {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .pulse-dot {
+      width: 12px;
+      height: 12px;
+      flex: 0 0 auto;
+      border-radius: 999px;
+      background: var(--line);
+    }
+
+    body.playing .pulse-dot {
+      background: var(--amber);
+      animation: pulse 0.9s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(0.85); opacity: 0.55; }
+      50% { transform: scale(1.18); opacity: 1; }
+    }
+
+    .panel {
+      margin-top: 12px;
+      padding: 14px;
+      border: 1px solid rgba(219, 228, 221, 0.92);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: 0 10px 22px rgba(28, 58, 47, 0.08);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 16px;
+      letter-spacing: 0;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .frequency-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .frequency-button {
+      min-height: 68px;
+      padding: 12px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--ink);
+      background: #fbfdfb;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .frequency-button:active {
+      transform: scale(0.98);
+    }
+
+    .frequency-button[aria-pressed="true"] {
+      border-color: rgba(32, 134, 109, 0.75);
+      background: #e7f4ee;
+      box-shadow: inset 0 0 0 2px rgba(32, 134, 109, 0.12);
+    }
+
+    .freq-main {
+      display: block;
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .freq-label {
+      display: block;
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .mode-group {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .mode-button {
+      min-height: 54px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--ink);
+      background: #fbfdfb;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .mode-button[aria-pressed="true"] {
+      border-color: rgba(18, 97, 78, 0.82);
+      background: #dff0e8;
+      color: var(--mint-deep);
+      font-weight: 900;
+    }
+
+    .volume-wrap {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 14px;
+      margin-top: 6px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--mint);
+    }
+
+    .volume-value {
+      min-width: 54px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #eef5f0;
+      color: var(--mint-deep);
+      font-weight: 900;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bottom-bar {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 10;
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      border-top: 1px solid rgba(219, 228, 221, 0.95);
+      background: rgba(245, 248, 243, 0.92);
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+    }
+
+    .bottom-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      width: min(920px, 100%);
+      margin: 0 auto;
+    }
+
+    .primary,
+    .secondary {
+      min-height: 58px;
+      border-radius: 8px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .primary {
+      border: 0;
+      color: #ffffff;
+      background: var(--mint);
+      box-shadow: 0 12px 28px rgba(32, 134, 109, 0.28);
+    }
+
+    body.playing .primary {
+      background: var(--danger);
+      box-shadow: 0 12px 28px rgba(200, 70, 48, 0.22);
+    }
+
+    .secondary {
+      border: 1px solid var(--line);
+      color: var(--mint-deep);
+      background: #ffffff;
+    }
+
+    .note {
+      margin: 12px 2px 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    @media (min-width: 680px) {
+      .page {
+        padding-right: 24px;
+        padding-left: 24px;
+      }
+
+      .status {
+        grid-template-columns: 1.1fr 0.9fr;
+        align-items: stretch;
+      }
+
+      .frequency-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+
+      .mode-group {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <p class="eyebrow">小龟寻声测试工具</p>
+      <h1>测试音发生器</h1>
+      <p class="sub">选择典型频率，调音量，再切换持续播放或间隔播放，用来给小龟寻声做定位和频谱测试。</p>
+    </header>
+
+    <section class="status" aria-label="当前测试音状态">
+      <div class="readout">
+        <div class="readout-label">当前频率</div>
+        <div class="readout-value">
+          <span class="frequency-number" id="currentFrequency">1000</span>
+          <span class="hz">Hz</span>
+        </div>
+        <div class="signal">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span id="playStatus">未播放</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="section-title">
+          <h2>音量</h2>
+          <span class="hint">建议先低音量</span>
+        </div>
+        <div class="volume-wrap">
+          <input id="volume" type="range" min="0" max="100" value="35" aria-label="音量">
+          <output class="volume-value" id="volumeValue" for="volume">35%</output>
+        </div>
+        <p class="note">手机浏览器需要先点一次播放按钮，系统才允许网页发声。</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-title">
+        <h2>10 种典型频率</h2>
+        <span class="hint">点一下切换</span>
+      </div>
+      <div class="frequency-grid" id="frequencyGrid"></div>
+    </section>
+
+    <section class="panel">
+      <div class="section-title">
+        <h2>播放模式</h2>
+      </div>
+      <div class="mode-group" id="modeGroup">
+        <button class="mode-button" type="button" data-mode="continuous" aria-pressed="true">一直播</button>
+        <button class="mode-button" type="button" data-mode="gap2" aria-pressed="false">播一下，间隔 2 秒</button>
+        <button class="mode-button" type="button" data-mode="gap1" aria-pressed="false">播一下，间隔 1 秒</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="bottom-bar">
+    <div class="bottom-inner">
+      <button class="primary" id="playToggle" type="button">开始播放</button>
+      <button class="secondary" id="testBeep" type="button">短播一下</button>
+    </div>
+  </div>
+
+  <script>
+    const frequencies = [
+      { hz: 125, label: "低频嗡声" },
+      { hz: 250, label: "低频电机声" },
+      { hz: 500, label: "中低频提示音" },
+      { hz: 800, label: "常见蜂鸣" },
+      { hz: 1000, label: "标准测试音" },
+      { hz: 1500, label: "清晰滴声" },
+      { hz: 2000, label: "高频提示音" },
+      { hz: 3000, label: "尖一点的蜂鸣" },
+      { hz: 4000, label: "高频报警声" },
+      { hz: 8000, label: "很高的尖声" }
+    ];
+
+    const state = {
+      audioContext: null,
+      oscillator: null,
+      gain: null,
+      selectedHz: 1000,
+      volume: 35,
+      mode: "continuous",
+      playing: false,
+      gateTimer: null,
+      gateOn: false
+    };
+
+    const frequencyGrid = document.querySelector("#frequencyGrid");
+    const modeGroup = document.querySelector("#modeGroup");
+    const currentFrequency = document.querySelector("#currentFrequency");
+    const playStatus = document.querySelector("#playStatus");
+    const volume = document.querySelector("#volume");
+    const volumeValue = document.querySelector("#volumeValue");
+    const playToggle = document.querySelector("#playToggle");
+    const testBeep = document.querySelector("#testBeep");
+
+    function renderFrequencies() {
+      frequencyGrid.innerHTML = frequencies.map((item) => `
+        <button class="frequency-button" type="button" data-hz="${item.hz}" aria-pressed="${item.hz === state.selectedHz}">
+          <span class="freq-main">${item.hz} Hz</span>
+          <span class="freq-label">${item.label}</span>
+        </button>
+      `).join("");
+    }
+
+    function ensureAudio() {
+      if (state.audioContext) {
+        return;
+      }
+
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      state.audioContext = new AudioContext();
+      state.gain = state.audioContext.createGain();
+      state.gain.gain.value = 0;
+      state.gain.connect(state.audioContext.destination);
+    }
+
+    async function resumeAudio() {
+      ensureAudio();
+      if (state.audioContext.state === "suspended") {
+        await state.audioContext.resume();
+      }
+    }
+
+    function setGain(value, rampSeconds = 0.018) {
+      if (!state.gain || !state.audioContext) {
+        return;
+      }
+      const now = state.audioContext.currentTime;
+      state.gain.gain.cancelScheduledValues(now);
+      state.gain.gain.setTargetAtTime(value, now, rampSeconds);
+    }
+
+    function desiredGain() {
+      return Math.pow(state.volume / 100, 2) * 0.35;
+    }
+
+    function createOscillator() {
+      if (!state.audioContext || state.oscillator) {
+        return;
+      }
+      const oscillator = state.audioContext.createOscillator();
+      oscillator.type = "sine";
+      oscillator.frequency.value = state.selectedHz;
+      oscillator.connect(state.gain);
+      oscillator.start();
+      state.oscillator = oscillator;
+    }
+
+    function destroyOscillator() {
+      if (!state.oscillator) {
+        return;
+      }
+      try {
+        state.oscillator.stop();
+      } catch (error) {
+        // Some browsers throw if stop was already scheduled.
+      }
+      state.oscillator.disconnect();
+      state.oscillator = null;
+    }
+
+    function clearGate() {
+      if (state.gateTimer) {
+        clearTimeout(state.gateTimer);
+        state.gateTimer = null;
+      }
+      state.gateOn = false;
+    }
+
+    function startContinuous() {
+      clearGate();
+      createOscillator();
+      setGain(desiredGain());
+    }
+
+    function runGateCycle(gapSeconds) {
+      if (!state.playing || state.mode === "continuous") {
+        return;
+      }
+      createOscillator();
+      state.gateOn = true;
+      setGain(desiredGain());
+      state.gateTimer = setTimeout(() => {
+        state.gateOn = false;
+        setGain(0);
+        state.gateTimer = setTimeout(() => runGateCycle(gapSeconds), gapSeconds * 1000);
+      }, 420);
+    }
+
+    function applyMode() {
+      clearGate();
+      if (!state.playing) {
+        setGain(0);
+        return;
+      }
+
+      if (state.mode === "continuous") {
+        startContinuous();
+      } else {
+        setGain(0);
+        runGateCycle(state.mode === "gap2" ? 2 : 1);
+      }
+      updateStatus();
+    }
+
+    async function startPlayback() {
+      await resumeAudio();
+      state.playing = true;
+      document.body.classList.add("playing");
+      applyMode();
+      updateStatus();
+    }
+
+    function stopPlayback() {
+      state.playing = false;
+      document.body.classList.remove("playing");
+      clearGate();
+      setGain(0);
+      setTimeout(() => {
+        if (!state.playing) {
+          destroyOscillator();
+        }
+      }, 90);
+      updateStatus();
+    }
+
+    function updateStatus() {
+      currentFrequency.textContent = state.selectedHz;
+      volumeValue.textContent = `${state.volume}%`;
+      playToggle.textContent = state.playing ? "停止播放" : "开始播放";
+
+      if (!state.playing) {
+        playStatus.textContent = "未播放";
+      } else if (state.mode === "continuous") {
+        playStatus.textContent = "正在持续播放";
+      } else if (state.mode === "gap2") {
+        playStatus.textContent = "正在短播，间隔 2 秒";
+      } else {
+        playStatus.textContent = "正在短播，间隔 1 秒";
+      }
+
+      document.querySelectorAll(".frequency-button").forEach((button) => {
+        button.setAttribute("aria-pressed", String(Number(button.dataset.hz) === state.selectedHz));
+      });
+      document.querySelectorAll(".mode-button").forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.mode === state.mode));
+      });
+    }
+
+    frequencyGrid.addEventListener("click", (event) => {
+      const button = event.target.closest(".frequency-button");
+      if (!button) {
+        return;
+      }
+      state.selectedHz = Number(button.dataset.hz);
+      if (state.oscillator && state.audioContext) {
+        state.oscillator.frequency.setTargetAtTime(state.selectedHz, state.audioContext.currentTime, 0.015);
+      }
+      updateStatus();
+    });
+
+    modeGroup.addEventListener("click", (event) => {
+      const button = event.target.closest(".mode-button");
+      if (!button) {
+        return;
+      }
+      state.mode = button.dataset.mode;
+      applyMode();
+      updateStatus();
+    });
+
+    volume.addEventListener("input", () => {
+      state.volume = Number(volume.value);
+      if (state.playing && (state.mode === "continuous" || state.gateOn)) {
+        setGain(desiredGain());
+      }
+      updateStatus();
+    });
+
+    playToggle.addEventListener("click", () => {
+      if (state.playing) {
+        stopPlayback();
+      } else {
+        startPlayback();
+      }
+    });
+
+    testBeep.addEventListener("click", async () => {
+      await resumeAudio();
+      createOscillator();
+      setGain(desiredGain());
+      setTimeout(() => {
+        if (!state.playing) {
+          setGain(0);
+          setTimeout(destroyOscillator, 90);
+        } else if (state.mode !== "continuous" && !state.gateOn) {
+          setGain(0);
+        }
+      }, 420);
+    });
+
+    window.addEventListener("pagehide", stopPlayback);
+
+    renderFrequencies();
+    updateStatus();
+  </script>
+</body>
+</html>
